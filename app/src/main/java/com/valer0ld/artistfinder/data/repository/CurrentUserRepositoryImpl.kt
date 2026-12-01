@@ -4,6 +4,7 @@ import com.valer0ld.artistfinder.data.local.datastore.AuthDataStore
 import com.valer0ld.artistfinder.data.local.db.current_user.CurrentUserDao
 import com.valer0ld.artistfinder.data.mapper.toDomain
 import com.valer0ld.artistfinder.data.mapper.toEntity
+import com.valer0ld.artistfinder.data.storage.AvatarLocalStorage
 import com.valer0ld.artistfinder.domain.model.CurrentUser
 import com.valer0ld.artistfinder.domain.repository.CurrentUserRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -15,20 +16,21 @@ import javax.inject.Inject
 
 class CurrentUserRepositoryImpl @Inject constructor(
     private val currentUserDao: CurrentUserDao,
-    private val authDataStore: AuthDataStore
+    private val authDataStore: AuthDataStore,
+    private val avatarLocalStorage: AvatarLocalStorage
 ) : CurrentUserRepository {
 
     @OptIn(ExperimentalCoroutinesApi::class)
     override fun observeUser(): Flow<CurrentUser?>{
         return authDataStore.userID.flatMapLatest{ id ->
             if (id == null) flowOf(null)
-            else currentUserDao.observeUser(id).map { it?.toDomain() }
+            else currentUserDao.observeUser(id).map { it?.toDomain(avatarLocalStorage) }
         }
     }
 
     override suspend fun getUser(): CurrentUser?{
         val id = authDataStore.getUserID() ?: return null
-        return currentUserDao.getUser(id)?.toDomain()
+        return currentUserDao.getUser(id)?.toDomain(avatarLocalStorage)
     }
 
     override suspend fun refreshUser(){
@@ -46,11 +48,38 @@ class CurrentUserRepositoryImpl @Inject constructor(
 
     override suspend fun updateProfileInfo(
         userName: String,
-        email: String,
-        avatarUrl: String
+        email: String
     ) {
         val id = authDataStore.getUserID() ?: return
-        currentUserDao.updateProfileInfo(id, userName, email, avatarUrl)
+        currentUserDao.updateProfileInfo(id, userName, email)
+    }
+
+    override suspend fun updateAvatar(uri: String) {
+        val id = authDataStore.getUserID() ?: return
+        val user = currentUserDao.getUser(id) ?: return
+
+
+        val oldFileName = user.avatarLocalFileName
+
+        val newFileName = avatarLocalStorage.saveAvatar(
+            uriString = uri,
+            userId = user.id
+        )
+
+        try {
+            currentUserDao.updateLocalAvatar(
+                userId = user.id,
+                fileName = newFileName
+            )
+
+            oldFileName?.let {
+                avatarLocalStorage.deleteAvatar(it)
+            }
+
+        } catch (e: Exception) {
+            avatarLocalStorage.deleteAvatar(newFileName)
+            throw e
+        }
     }
 
     override suspend fun startGame(isDaily: Boolean) {

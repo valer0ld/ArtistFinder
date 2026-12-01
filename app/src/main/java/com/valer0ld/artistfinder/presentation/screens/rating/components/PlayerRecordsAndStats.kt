@@ -55,6 +55,11 @@ fun PlayerRecordAndStats(
 
 @Composable
 fun PlayerRecord(player: RatingPlayer, index: Int, onPlayerClick: ()->Unit){
+    val avatar = player.pictureUrl
+        ?.takeIf { it.isNotBlank() }
+
+    val avatarModel: Any = avatar ?: R.drawable.webp_user_icon_black
+
     TableItem(
         modifier = Modifier
             .clickable { onPlayerClick() }
@@ -68,11 +73,10 @@ fun PlayerRecord(player: RatingPlayer, index: Int, onPlayerClick: ()->Unit){
         RatingText(index.toString(), modifier = Modifier.weight(1f))
         VerticalDivider(color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.2f))
         AsyncImage(
-            model = if(player.pictureUrl.isNotBlank()) player.pictureUrl else R.drawable.webp_user_icon_black,
+            model = avatarModel,
             contentDescription = "default profile picture",
             modifier = Modifier.size(35.dp).weight(1.5f),
             contentScale = ContentScale.Crop,
-            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary)
         )
         RatingText(player.username, modifier = Modifier.weight(3.5f))
         VerticalDivider(color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.2f))

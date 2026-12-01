@@ -10,11 +10,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
@@ -24,10 +26,20 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.valer0ld.artistfinder.R
 import com.valer0ld.artistfinder.presentation.viewmodel.ProfileUIState
+import java.io.File
 
 
 @Composable
 fun UserProfileViewer(state: ProfileUIState){
+    val localAvatar = state.avatarLocal
+        ?.takeIf { it.isNotBlank() }
+        ?.let(::File)
+        ?.takeIf { it.exists() }
+
+    val remoteAvatar = state.avatarUrl?.takeIf { it.isNotBlank() }
+
+    val avatarModel: Any = localAvatar ?: remoteAvatar ?: state.basePicture
+
     Box{
         Column(
             modifier = Modifier
@@ -36,14 +48,15 @@ fun UserProfileViewer(state: ProfileUIState){
                 .background(MaterialTheme.colorScheme.primaryContainer)
                 .windowInsetsPadding(WindowInsets.statusBars),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceAround
+            verticalArrangement = Arrangement.SpaceEvenly
         ) {
             AsyncImage(
-                model = state.userPicture.ifBlank { state.basePicture },
-                contentDescription = "default profile picture",
-                modifier = Modifier.size(150.dp),
+                model = avatarModel,
+                contentDescription = "profile picture",
                 contentScale = ContentScale.Crop,
-                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary)
+                modifier = Modifier
+                    .size(150.dp)
+                    .clip(CircleShape)
             )
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(

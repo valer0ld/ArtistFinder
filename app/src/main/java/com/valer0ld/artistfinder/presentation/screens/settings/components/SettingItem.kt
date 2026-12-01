@@ -49,10 +49,10 @@ import kotlinx.coroutines.flow.first
 
 
 @Composable
-fun SettingItem(setting: Setting, state:  SettingsUIState, onSettingAction: (SettingId, Any?)->Unit, modifier: Modifier = Modifier){
+fun SettingItem(setting: Setting, state:  SettingsUIState, onSettingAction: (SettingId, Any?)->Unit, onPickAvatar: ()->Unit, modifier: Modifier = Modifier){
     when (setting.type){
         SettingType.SWITCH -> SwitchSetting(setting, state, onSettingAction, modifier)
-        SettingType.BUTTON -> ButtonSetting(setting, state, onSettingAction, modifier)
+        SettingType.BUTTON -> ButtonSetting(setting, state, onSettingAction, onPickAvatar, modifier)
         SettingType.LIST -> ListSetting(setting, state, onSettingAction, modifier)
         SettingType.TEXTFIELD -> TextFieldSetting(setting, state , onSettingAction, modifier)
     }
@@ -87,7 +87,7 @@ fun SwitchSetting(setting: Setting, state:  SettingsUIState, onSettingAction: (S
 }
 
 @Composable
-fun ButtonSetting(setting: Setting, state: SettingsUIState,onSettingAction: (SettingId, Any?)->Unit, modifier: Modifier = Modifier){
+fun ButtonSetting(setting: Setting, state: SettingsUIState,onSettingAction: (SettingId, Any?)->Unit, onPickAvatar: () -> Unit, modifier: Modifier = Modifier){
     val isEditingProfile = state.isEditingProfile
 
     if (((setting.Id != SettingId.SAVE_PROFILE && setting.Id != SettingId.QUIT_EDITING) || isEditingProfile)
@@ -97,7 +97,10 @@ fun ButtonSetting(setting: Setting, state: SettingsUIState,onSettingAction: (Set
                 .fillMaxWidth()
                 .height(70.dp)
                 .padding(10.dp),
-            onClick = { ( onSettingAction)(setting.Id, null) },
+            onClick = { when(setting.Id){
+                SettingId.EDIT_PICTURE -> onPickAvatar()
+                else -> ( onSettingAction)(setting.Id, null)
+            } },
             elevation = ButtonDefaults.buttonElevation(
                 defaultElevation = 6.dp,
                 pressedElevation = 2.dp,

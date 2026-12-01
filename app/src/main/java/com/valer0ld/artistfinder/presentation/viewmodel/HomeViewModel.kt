@@ -51,17 +51,18 @@ class HomeViewModel @Inject constructor(
 
     fun onGameStart(isDaily: Boolean, onSuccess: ()->Unit){
         viewModelScope.launch {
-            if (validateData()){
-                if (isDaily) currentGameRepository.startGame(_uiState.value.dailyStartArtist, _uiState.value.dailyEndArtist, true)
-                else {
+            if (isDaily) currentGameRepository.startGame(_uiState.value.dailyStartArtist, _uiState.value.dailyEndArtist, true)
+            else {
+                if (validateData()){
                     val startArtist = Artist(_uiState.value.searchStartArtist, 0)
                     val endArtist = Artist(_uiState.value.searchEndArtist, 0)
                     currentGameRepository.startGame(startArtist, endArtist, false)
                 }
-                currentUserRepository.startGame(isDaily)
-                gameSessionManager.reset()
-                onSuccess()
+                else return@launch
             }
+            currentUserRepository.startGame(isDaily)
+            gameSessionManager.reset()
+            onSuccess()
         }
     }
 

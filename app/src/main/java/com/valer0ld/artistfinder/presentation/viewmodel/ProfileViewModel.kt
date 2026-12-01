@@ -15,7 +15,8 @@ import javax.inject.Inject
 
 data class ProfileUIState(
     val userName: String = "",
-    val userPicture: String = "",
+    val avatarUrl: String? = null,
+    val avatarLocal: String? = null,
     val basePicture: Int = R.drawable.webp_user_icon_black,
     val rating: Int = 1
 )
@@ -36,7 +37,8 @@ class ProfileViewModel @Inject constructor(
                 _uiState.update {
                     it.copy(
                         userName = user.userName,
-                        userPicture = user.avatarUrl,
+                        avatarUrl = user.avatarUrl,
+                        avatarLocal = user.avatarLocalFileName,
                         rating = user.bestRating
                     )
                 }

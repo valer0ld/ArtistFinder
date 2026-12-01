@@ -1,6 +1,9 @@
 package com.valer0ld.artistfinder.presentation.viewmodel
 
 import android.util.Log
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.valer0ld.artistfinder.domain.model.AppLanguage
@@ -23,6 +26,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import kotlin.Boolean
+import kotlin.coroutines.cancellation.CancellationException
 
 data class SettingsUIState(
     val values: Map<SettingId, Any?> = mapOf(
@@ -32,15 +36,13 @@ data class SettingsUIState(
         SettingId.EDIT_USERNAME to  "",
         SettingId.EDIT_EMAIL to "",
         SettingId.EDIT_PASSWORD to "",
-        SettingId.CONFIRM_PASSWORD to "",
-        SettingId.EDIT_PICTURE to ""
+        SettingId.CONFIRM_PASSWORD to ""
     ),
     val oldUserInfo: Map<SettingId, Any?> = mapOf(
         SettingId.EDIT_USERNAME to  "",
         SettingId.EDIT_EMAIL to "",
         SettingId.EDIT_PASSWORD to "",
-        SettingId.CONFIRM_PASSWORD to "",
-        SettingId.EDIT_PICTURE to ""
+        SettingId.CONFIRM_PASSWORD to ""
     ),
     val isEditingProfile: Boolean = false,
     val emailError: EmailError? = null,
@@ -74,13 +76,12 @@ class SettingsViewModel @Inject constructor(
                 val newValues = mapOf(
                     SettingId.EDIT_USERNAME to  user.userName,
                     SettingId.EDIT_EMAIL to user.email,
-                    SettingId.EDIT_PICTURE to user.avatarUrl
                 )
 
                 _uiState.update { state ->
                     state.copy(
                         values = state.values + newValues,
-                        oldUserInfo = newValues.filterKeys { it in state.oldUserInfo }
+                        oldUserInfo = state.oldUserInfo + newValues.filterKeys { it in state.oldUserInfo }
                     )
                 }
             }
@@ -128,9 +129,17 @@ class SettingsViewModel @Inject constructor(
     fun validateData(): Boolean{
         val state = _uiState.value
 
-        val emailError = validateEmail(state.values[SettingId.EDIT_EMAIL] as String)
-        val passwordError = validatePassword(state.values[SettingId.EDIT_PASSWORD] as String)
-        val confirmPasswordError = validateConfirmPassword(state.values[SettingId.EDIT_PASSWORD] as String, state.values[SettingId.CONFIRM_PASSWORD] as String)
+        var emailError: EmailError? = null
+        var passwordError: PasswordError? = null
+        var confirmPasswordError: ConfirmPasswordError? = null
+        if(state.values[SettingId.EDIT_EMAIL] != state.oldUserInfo[SettingId.EDIT_EMAIL]){
+            emailError = validateEmail(state.values[SettingId.EDIT_EMAIL] as String)
+        }
+        if((state.values[SettingId.EDIT_PASSWORD] != state.oldUserInfo[SettingId.EDIT_PASSWORD])
+            || (state.values[SettingId.CONFIRM_PASSWORD] != state.oldUserInfo[SettingId.CONFIRM_PASSWORD])){
+            passwordError = validatePassword(state.values[SettingId.EDIT_PASSWORD] as String)
+            confirmPasswordError = validateConfirmPassword(state.values[SettingId.EDIT_PASSWORD] as String, state.values[SettingId.CONFIRM_PASSWORD] as String)
+        }
 
         _uiState.update {
             it.copy(
@@ -141,6 +150,26 @@ class SettingsViewModel @Inject constructor(
         }
 
         return !(emailError != null || passwordError != null || confirmPasswordError != null)
+    }
+
+    fun onAvatarSelected(uri: String) {
+        viewModelScope.launch {
+            /*_uiState.update {
+                it.copy(isAvatarLoading = true)
+            }*/
+
+            try {
+                currentUserRepository.updateAvatar(uri)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e("SettingsViewModel", "Ошибка сохранения аватара", e)
+            } finally {
+                /*_uiState.update {
+                    it.copy(isAvatarLoading = false)
+                }*/
+            }
+        }
     }
 
     fun onSettingAction(settingId: SettingId, value: Any? = null){
@@ -180,7 +209,7 @@ class SettingsViewModel @Inject constructor(
                 _uiState.update { state ->
                     state.copy(
                         isEditingProfile = false,
-                        values = state.values + state.oldUserInfo, // почему-то не возвращает пароль и подтверждение пароля
+                        values = state.values + state.oldUserInfo,
                         emailError = null,
                         passwordError = null,
                         confirmPasswordError = null
@@ -193,20 +222,18 @@ class SettingsViewModel @Inject constructor(
                     if (validateData()){
                         currentUserRepository.updateProfileInfo(
                             userName = _uiState.value.values[SettingId.EDIT_USERNAME] as String,
-                            email = _uiState.value.values[SettingId.EDIT_EMAIL] as String,
-                            avatarUrl = _uiState.value.values[SettingId.EDIT_PICTURE] as String
+                            email = _uiState.value.values[SettingId.EDIT_EMAIL] as String
                         )
                         _uiState.update { state ->
                             state.copy(
                                 isEditingProfile = false,
-                                oldUserInfo = state.values.filterKeys { it in state.oldUserInfo.keys } // перестраховка
+                                oldUserInfo = state.oldUserInfo + state.values.filterKeys { it in state.oldUserInfo.keys }
                             )
                         }
                     }
                 }
 
             }
-            SettingId.EDIT_PICTURE -> { _uiState.update {it.copy(values = it.values + (SettingId.EDIT_PICTURE to "") )}}
             SettingId.EDIT_USERNAME -> {  _uiState.update {it.copy(values = it.values + (SettingId.EDIT_USERNAME to value) )} }
             SettingId.EDIT_EMAIL -> {
                 _uiState.update { state ->
@@ -259,6 +286,7 @@ class SettingsViewModel @Inject constructor(
                     authRepository.logout()
                 }
             }
+            else -> {}
         }
     }
 }

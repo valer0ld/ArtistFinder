@@ -1,5 +1,8 @@
 package com.valer0ld.artistfinder.presentation.screens.settings
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.PaddingValues
@@ -27,6 +30,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.valer0ld.artistfinder.domain.model.AppSettings
+import com.valer0ld.artistfinder.domain.model.SettingId
 import com.valer0ld.artistfinder.presentation.components.ChildrenScreen
 import com.valer0ld.artistfinder.presentation.components.LazyColumnWithScrollbar
 import com.valer0ld.artistfinder.presentation.screens.settings.components.SettingItem
@@ -39,6 +43,22 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onBackArrow: 
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val focusManager = LocalFocusManager.current
     val listState = rememberLazyListState()
+
+    val photoPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        uri?.let {
+            viewModel.onAvatarSelected(it.toString())
+        }
+    }
+
+    val onPickAvatar = {
+        photoPicker.launch(
+            PickVisualMediaRequest(
+                ActivityResultContracts.PickVisualMedia.ImageOnly
+            )
+        )
+    }
 
     ChildrenScreen(onBackArrow) {
         LazyColumn(
@@ -73,7 +93,13 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onBackArrow: 
                         horizontalAlignment = Alignment.CenterHorizontally
                     ){
                         header.settingList.forEach { setting ->
-                            SettingItem(setting, state, viewModel::onSettingAction, Modifier.animateItem())
+                            SettingItem(
+                                setting,
+                                state,
+                                onSettingAction =  viewModel::onSettingAction,
+                                onPickAvatar,
+                                Modifier.animateItem()
+                            )
                         }
                     }
                 }

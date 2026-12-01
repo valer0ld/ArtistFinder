@@ -58,7 +58,8 @@ class RegisterViewModel @Inject constructor(
                             id = userID,
                             userName = _uiState.value.userName,
                             email = _uiState.value.email,
-                            avatarUrl = ""
+                            avatarUrl = "",
+                            avatarLocalFileName = ""
                         )
                     )
                 }.onSuccess {

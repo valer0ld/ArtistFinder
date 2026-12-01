@@ -8,7 +8,7 @@ import androidx.room.PrimaryKey
 data class PublicUserEntity(
     @PrimaryKey val id: Long,
     val username: String,
-    var pictureUrl: String = "",
+    var pictureUrl: String? = null,
     var dailyGames: Int = 0,
     var dailySteps: Int = 0,
     var dailyTime: Long = 0,

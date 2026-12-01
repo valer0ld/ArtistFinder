@@ -13,7 +13,7 @@ import com.valer0ld.artistfinder.data.local.db.public_user.PublicUserEntity
 
 @Database(
     entities = [CurrentUserEntity::class, GameListEntity::class, PublicUserEntity::class],
-    version = 4,
+    version = 5,
     exportSchema = false
 )
 @TypeConverters(Converters::class)

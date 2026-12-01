@@ -25,15 +25,24 @@ interface CurrentUserDao {
     @Query("""
         UPDATE current_user
         SET userName = :userName,
-            email = :email,
-            avatarUrl = :avatarUrl
+            email = :email
         WHERE id = :id
     """)
     suspend fun updateProfileInfo(
         id: Long,
         userName: String,
-        email: String,
-        avatarUrl: String
+        email: String
+    )
+
+    @Query("""
+    UPDATE current_user
+    SET avatarUrl = NULL,
+        avatarLocalFileName = :fileName
+    WHERE id = :userId
+    """)
+    suspend fun updateLocalAvatar(
+        userId: Long,
+        fileName: String
     )
 
     @Query("""

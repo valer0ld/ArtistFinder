@@ -1,6 +1,7 @@
 package com.valer0ld.artistfinder.data.mapper
 
 import com.valer0ld.artistfinder.data.local.db.current_user.CurrentUserEntity
+import com.valer0ld.artistfinder.data.storage.AvatarLocalStorage
 import com.valer0ld.artistfinder.domain.model.CurrentUser
 
 fun CurrentUser.toEntity() = CurrentUserEntity(
@@ -8,6 +9,7 @@ fun CurrentUser.toEntity() = CurrentUserEntity(
     userName = userName,
     email = email,
     avatarUrl = avatarUrl,
+    avatarLocalFileName = avatarLocalFileName,
     gameStarts = gameStarts,
     gameEnds = gameEnds,
     totalTime = totalTime,
@@ -20,11 +22,14 @@ fun CurrentUser.toEntity() = CurrentUserEntity(
     bestRating = bestRating
 )
 
-fun CurrentUserEntity.toDomain() = CurrentUser(
+fun CurrentUserEntity.toDomain(avatarLocalStorage: AvatarLocalStorage) = CurrentUser(
     id = id,
     userName = userName,
     email = email,
     avatarUrl = avatarUrl,
+    avatarLocalFileName = avatarLocalFileName
+        ?.let(avatarLocalStorage::getAvatarFile)
+        ?.absolutePath,
     gameStarts = gameStarts,
     gameEnds = gameEnds,
     totalTime = totalTime,

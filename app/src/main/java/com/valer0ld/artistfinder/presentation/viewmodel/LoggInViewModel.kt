@@ -48,6 +48,7 @@ class LoggInViewModel @Inject constructor(
                     userName = "valera",
                     email = "valer@mail.ru",
                     avatarUrl = "",
+                    avatarLocalFileName = "",
                     gameStarts = 0,
                     gameEnds = 0,
                     totalTime = 0,
