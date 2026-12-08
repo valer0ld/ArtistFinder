@@ -64,4 +64,15 @@
     <string name="too_short_error">"Пароль должен быть минимум 8 символов "</string>
     <string name="mismatch_error">Пароли не совпадают</string>
     <string name="not_found_error">Артист не найден</string>
+    <string name="forgot_password">Забыли пароль?</string>
+    <string name="wrong_code">Неправильный код</string>
+    <string name="confirm_code">Подтвердить код</string>
+    <string name="change_password">Изменить пароль</string>
+    <string name="password_recovery">Восстановление пароля</string>
+    <string name="send_code">Отправить код</string>
+    <string name="send_code_again">Отправить код повторно</string>
+    <string name="code_from_mail">Код из письма</string>
+    <string name="new_password">Новый пароль</string>
+    <string name="empty_list">Список пуст</string>
+    <string name="to_games">К играм</string>
 </resources>

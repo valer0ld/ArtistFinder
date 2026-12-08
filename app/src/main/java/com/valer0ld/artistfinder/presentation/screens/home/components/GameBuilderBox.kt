@@ -59,10 +59,12 @@ fun GameBuilderBox(state: HomeUIState, onStartValueChanged: (String)->Unit, onEn
                     .padding(end = 5.dp)
                     .weight(3f),
             ) {
-                Text(
-                    text = stringResource(R.string.begin),
-                    color = MaterialTheme.colorScheme.onPrimary,
-                    style = MaterialTheme.typography.titleLarge)
+                Icon(
+                    painter = painterResource((R.drawable.play_arrow_24px)),
+                    contentDescription = stringResource(R.string.play),
+                    modifier = Modifier.size(30.dp)
+                )
+                Text(stringResource(R.string.start), color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.titleLarge)
             }
             Button(
                 onClick = onShuffleClick,

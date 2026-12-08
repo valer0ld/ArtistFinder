@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.valer0ld.artistfinder.R
 import com.valer0ld.artistfinder.domain.validation.error_enums.ArtistSearchError
+import com.valer0ld.artistfinder.domain.validation.error_enums.CodeError
 import com.valer0ld.artistfinder.domain.validation.error_enums.ConfirmPasswordError
 import com.valer0ld.artistfinder.domain.validation.error_enums.EmailError
 import com.valer0ld.artistfinder.domain.validation.error_enums.ErrorEnums
@@ -15,7 +16,8 @@ fun ErrorEnums.toMessage(): String {
         EmailError.EMPTY,
         PasswordError.EMPTY,
         ConfirmPasswordError.EMPTY,
-        ArtistSearchError.EMPTY ->
+        ArtistSearchError.EMPTY,
+        CodeError.EMPTY ->
             stringResource(R.string.empty_error)
 
         EmailError.INVALID_FORMAT ->
@@ -35,6 +37,9 @@ fun ErrorEnums.toMessage(): String {
 
         ArtistSearchError.NOT_FOUND ->
             stringResource(R.string.not_found_error)
+
+        CodeError.WRONG ->
+            stringResource(R.string.wrong_code)
 
         else ->
             stringResource(R.string.unknown_error)

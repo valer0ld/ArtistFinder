@@ -63,5 +63,16 @@
     <string name="too_short_error">Password must be at least 8 characters</string>
     <string name="mismatch_error">Password mismatch</string>
     <string name="not_found_error">Artist not found</string>
+    <string name="forgot_password">Forgot password?</string>
+    <string name="wrong_code">Wrong code</string>
+    <string name="confirm_code">Confirm code</string>
+    <string name="change_password">Change password</string>
+    <string name="password_recovery">Password recovery</string>
+    <string name="send_code">Send code</string>
+    <string name="send_code_again">Send code again</string>
+    <string name="code_from_mail">Code from mail</string>
+    <string name="new_password">New password</string>
+    <string name="empty_list">List is empty</string>
+    <string name="to_games">To games</string>
 
 </resources>

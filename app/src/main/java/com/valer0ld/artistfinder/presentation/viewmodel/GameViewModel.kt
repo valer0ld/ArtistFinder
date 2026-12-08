@@ -1,6 +1,7 @@
 package com.valer0ld.artistfinder.presentation.viewmodel
 
 import android.os.SystemClock
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.valer0ld.artistfinder.domain.manager.GameSessionManager
@@ -62,8 +63,8 @@ class GameViewModel @Inject constructor(
     }
 
     fun onArtistButtonClick(buttonId: Int, artist: Artist, onWinGame: ()->Unit) {
-
         if (_uiState.value.processingButtonId != null) return
+
 
         _uiState.update { it.copy (processingButtonId = buttonId) }
 

@@ -42,9 +42,7 @@ fun RegisterPanel(viewModel: RegisterViewModel = hiltViewModel(), onRegister: ()
 
     Surface(
         modifier = Modifier
-            .fillMaxWidth()
-            .height(500.dp)
-            .padding(horizontal = 20.dp),
+            .fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
         shadowElevation = 6.dp,
         color = MaterialTheme.colorScheme.surfaceVariant
@@ -54,11 +52,25 @@ fun RegisterPanel(viewModel: RegisterViewModel = hiltViewModel(), onRegister: ()
             verticalArrangement = Arrangement.SpaceEvenly,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            CustomTextField(stringResource(R.string.username),state.userName, null, viewModel::onUserNameChange, Modifier)
-            CustomTextField(stringResource(R.string.email), state.email, state.emailError, viewModel::onEmailChange,Modifier)
-            CustomTextField(stringResource(R.string.password), state.password, state.passwordError, viewModel::onPasswordChange,Modifier)
-            CustomTextField(stringResource(R.string.repeat_password), state.repeatPassword, state.confirmPasswordError, viewModel::onRepeatPasswordChange,Modifier)
+
             Spacer(Modifier.height(20.dp))
+
+            CustomTextField(stringResource(R.string.username),state.userName, null, viewModel::onUserNameChange, Modifier)
+
+            Spacer(Modifier.height(10.dp))
+
+            CustomTextField(stringResource(R.string.email), state.email, state.emailError, viewModel::onEmailChange,Modifier)
+
+            Spacer(Modifier.height(10.dp))
+
+            CustomTextField(stringResource(R.string.password), state.password, state.passwordError, viewModel::onPasswordChange,Modifier)
+
+            Spacer(Modifier.height(10.dp))
+
+            CustomTextField(stringResource(R.string.repeat_password), state.repeatPassword, state.confirmPasswordError, viewModel::onRepeatPasswordChange,Modifier)
+
+            Spacer(Modifier.height(30.dp))
+
             Button(
                 onClick = { viewModel.register() },
                 shape = RoundedCornerShape(30.dp),
@@ -75,6 +87,8 @@ fun RegisterPanel(viewModel: RegisterViewModel = hiltViewModel(), onRegister: ()
                     color = MaterialTheme.colorScheme.onPrimary,
                     style = MaterialTheme.typography.titleLarge)
             }
+
+            Spacer(Modifier.height(20.dp))
         }
     }
 }

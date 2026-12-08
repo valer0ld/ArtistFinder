@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -47,8 +46,8 @@ fun DailyGameBox(start: String, finish: String, onGameClick: () -> Unit){
             modifier = Modifier)
 
         FromArtistToArtist(
-            TextPreset.titleL(start, MaterialTheme.colorScheme.onPrimaryContainer),
-            TextPreset.titleL(finish, MaterialTheme.colorScheme.onPrimaryContainer),
+            TextPreset.titleL(start, colorScheme.onPrimaryContainer),
+            TextPreset.titleL(finish, colorScheme.onPrimaryContainer),
             modifier = Modifier
         )
 
@@ -68,7 +67,7 @@ fun DailyGameBox(start: String, finish: String, onGameClick: () -> Unit){
                 contentDescription = stringResource(R.string.play),
                 modifier = Modifier.size(30.dp)
             )
-            Text("Играть", style = typography.titleLarge)
+            Text(stringResource(R.string.start), color = colorScheme.onPrimary, style = typography.titleLarge)
         }
     }
 }

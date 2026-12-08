@@ -3,6 +3,7 @@ package com.valer0ld.artistfinder.presentation.viewmodel
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.valer0ld.artistfinder.domain.manager.GameSessionManager
 import com.valer0ld.artistfinder.domain.model.Game
 import com.valer0ld.artistfinder.domain.repository.CurrentGameRepository
 import com.valer0ld.artistfinder.domain.repository.CurrentUserRepository
@@ -25,7 +26,8 @@ data class GameListUIState(
 class GameListViewModel @Inject constructor(
     private val currentGameRepository: CurrentGameRepository,
     private val currentUserRepository: CurrentUserRepository,
-    private val gameListRepository: GameListRepository
+    private val gameListRepository: GameListRepository,
+    private val gameSessionManager: GameSessionManager
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(GameListUIState())
@@ -43,6 +45,7 @@ class GameListViewModel @Inject constructor(
                 if (game != null){
                     currentGameRepository.startGame(game.start, game.target, false)
                     currentUserRepository.startGame(false)
+                    gameSessionManager.reset()
                     onSuccess()
                 }
             } catch (e: Exception) {

@@ -8,23 +8,23 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import com.valer0ld.artistfinder.domain.model.Artist
-import com.valer0ld.artistfinder.presentation.viewmodel.AuthViewModel
 import com.valer0ld.artistfinder.presentation.screens.auth.LoggInScreen
 import com.valer0ld.artistfinder.presentation.screens.auth.RegisterScreen
+import com.valer0ld.artistfinder.presentation.screens.forgot_password.NewPasswordScreen
+import com.valer0ld.artistfinder.presentation.screens.forgot_password.SendCodeScreen
 import com.valer0ld.artistfinder.presentation.screens.home.Home
 import com.valer0ld.artistfinder.presentation.screens.settings.SettingsScreen
 import com.valer0ld.artistfinder.presentation.screens.game.GameScreen
-import com.valer0ld.artistfinder.presentation.viewmodel.GameViewModel
 import com.valer0ld.artistfinder.presentation.screens.game_list.GamesList
 import com.valer0ld.artistfinder.presentation.screens.profile_main.ProfileMain
 import com.valer0ld.artistfinder.presentation.screens.user_stats.StatisticScreen
 import com.valer0ld.artistfinder.presentation.screens.win_game.WinGameScreen
+import com.valer0ld.artistfinder.presentation.viewmodel.ForgetPasswordViewModel
 import kotlinx.coroutines.launch
 
 sealed class NavRoutes(val route: String){
@@ -38,6 +38,9 @@ sealed class NavRoutes(val route: String){
 
     object LoggIn: NavRoutes("auth/loggIn")
     object Register: NavRoutes("auth/register")
+
+    object PasswordRecoveryEmail : NavRoutes("auth/recovery/email")
+    object PasswordRecoveryNewPassword : NavRoutes("auth/recovery/new-password")
 }
 
 @Composable
@@ -129,7 +132,8 @@ fun HomeNavGraph(
 fun ProfileNavGraph(
     navController: NavHostController,
     innerPadding: PaddingValues,
-    onNavigationToHomeAndGame: ()->Unit
+    onNavigationToHomeAndGame: ()->Unit,
+    onNavigationToHome: ()->Unit
 ){
     val coroutineScope = rememberCoroutineScope ()
     NavGraph(
@@ -168,6 +172,7 @@ fun ProfileNavGraph(
                 } }
         ) }
         composable(NavRoutes.GameList.route) { GamesList(
+            onGoToHome = { onNavigationToHome() },
             onGoToGame = { onNavigationToHomeAndGame() },
             onBackArrow = {
                 coroutineScope.launch {
@@ -200,6 +205,7 @@ fun AuthNavGraph(
     navController: NavHostController
 ){
     val coroutineScope = rememberCoroutineScope()
+    val viewModel: ForgetPasswordViewModel = hiltViewModel()
 
     NavHost(
         navController = navController,
@@ -236,6 +242,16 @@ fun AuthNavGraph(
                         }
                     }
                 }
+            },
+            onForgotPasswordClick = {
+                coroutineScope.launch {
+                    NavigationGuard.safeNavigate {
+                        navController.navigate(NavRoutes.PasswordRecoveryEmail.route){
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    }
+                }
             }
         ) }
         composable(NavRoutes.Register.route) { RegisterScreen(
@@ -245,5 +261,43 @@ fun AuthNavGraph(
                 }
             }
         ) }
+        composable(NavRoutes.PasswordRecoveryEmail.route) { SendCodeScreen(
+            viewModel = viewModel,
+            onBack = {
+                coroutineScope.launch {
+                    navController.safePopBackStack()
+                }
+            },
+            onCodeVerified = {
+                coroutineScope.launch {
+                    NavigationGuard.safeNavigate {
+                        navController.navigate(NavRoutes.PasswordRecoveryNewPassword.route){
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    }
+                }
+            },
+        )
+        }
+        composable(NavRoutes.PasswordRecoveryNewPassword.route) { NewPasswordScreen(
+            viewModel = viewModel,
+            onBack = {
+                coroutineScope.launch {
+                    navController.safePopBackStack()
+                }
+            },
+            onSuccess = {
+                coroutineScope.launch {
+                    NavigationGuard.safeNavigate {
+                        navController.popBackStack(
+                            route = NavRoutes.LoggIn.route,
+                            inclusive = false
+                        )
+                    }
+                }
+            }
+        )
+        }
     }
 }

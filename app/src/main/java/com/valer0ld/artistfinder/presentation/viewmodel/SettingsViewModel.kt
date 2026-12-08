@@ -47,7 +47,8 @@ data class SettingsUIState(
     val isEditingProfile: Boolean = false,
     val emailError: EmailError? = null,
     val passwordError: PasswordError? = null,
-    val confirmPasswordError: ConfirmPasswordError? = null
+    val confirmPasswordError: ConfirmPasswordError? = null,
+    val avatarUri: String? = null
 )
 
 @HiltViewModel
@@ -154,20 +155,21 @@ class SettingsViewModel @Inject constructor(
 
     fun onAvatarSelected(uri: String) {
         viewModelScope.launch {
-            /*_uiState.update {
-                it.copy(isAvatarLoading = true)
-            }*/
+            _uiState.update { it.copy(avatarUri = uri) }
+        }
+    }
 
+    suspend fun avatarSelect(){
+        val avatarUri = _uiState.value.avatarUri
+        if (avatarUri != null){
             try {
-                currentUserRepository.updateAvatar(uri)
+                currentUserRepository.updateAvatar(avatarUri)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 Log.e("SettingsViewModel", "Ошибка сохранения аватара", e)
             } finally {
-                /*_uiState.update {
-                    it.copy(isAvatarLoading = false)
-                }*/
+                _uiState.update { it.copy(avatarUri = null)}
             }
         }
     }
@@ -230,6 +232,8 @@ class SettingsViewModel @Inject constructor(
                                 oldUserInfo = state.oldUserInfo + state.values.filterKeys { it in state.oldUserInfo.keys }
                             )
                         }
+
+                        avatarSelect()
                     }
                 }
 

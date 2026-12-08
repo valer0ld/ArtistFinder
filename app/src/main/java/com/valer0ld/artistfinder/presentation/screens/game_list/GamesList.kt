@@ -23,55 +23,62 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.valer0ld.artistfinder.presentation.components.AnimatedStepsList
 import com.valer0ld.artistfinder.presentation.components.ChildrenScreen
 import com.valer0ld.artistfinder.presentation.components.LazyColumnWithScrollbar
+import com.valer0ld.artistfinder.presentation.screens.game_list.components.EmptyGameList
 import com.valer0ld.artistfinder.presentation.screens.game_list.components.GameItem
 import com.valer0ld.artistfinder.presentation.viewmodel.GameListViewModel
 
 @Composable
-fun GamesList(onGoToGame: ()->Unit, onBackArrow: ()->Unit, viewModel: GameListViewModel = hiltViewModel()){
+fun GamesList(onGoToHome: ()->Unit, onGoToGame: ()->Unit, onBackArrow: ()->Unit, viewModel: GameListViewModel = hiltViewModel()){
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
 
     var selectedIndex by remember { mutableLongStateOf(-1) }
 
     ChildrenScreen(onBackArrow) {
-        LazyColumnWithScrollbar(
-            listState = listState,
-            isExpanded = selectedIndex != -1L,
-            modifier = Modifier
-                .fillMaxSize()
+        if( state.gameList.isEmpty()){
+            EmptyGameList(
+                onGoToHome = onGoToHome
+            )
+        }else{
+            LazyColumnWithScrollbar(
+                listState = listState,
+                isExpanded = selectedIndex != -1L,
+                modifier = Modifier
+                    .fillMaxSize()
             ) {
-            LazyColumn(
-                state = listState,
-                contentPadding = PaddingValues(start = 10.dp, end = 10.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ){
-                items(
-                    items = state.gameList,
-                    key = {it.id}
-                ){ game ->
-                    val isExpanded = selectedIndex == game.id
+                LazyColumn(
+                    state = listState,
+                    contentPadding = PaddingValues(start = 10.dp, end = 10.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ){
+                    items(
+                        items = state.gameList,
+                        key = {it.id}
+                    ){ game ->
+                        val isExpanded = selectedIndex == game.id
 
-                    key(game.id){
-                        GameItem(
-                            game = game,
-                            onPanelClick = {
-                                selectedIndex =  if (isExpanded) -1L else game.id
-                            },
-                            onPlayClick = {
-                                viewModel.onGameStart(game.id){
-                                    onGoToGame()
+                        key(game.id){
+                            GameItem(
+                                game = game,
+                                onPanelClick = {
+                                    selectedIndex =  if (isExpanded) -1L else game.id
+                                },
+                                onPlayClick = {
+                                    viewModel.onGameStart(game.id){
+                                        onGoToGame()
+                                    }
                                 }
-                            }
-                        )
-                        Spacer(Modifier.height(5.dp))
-                        AnimatedStepsList(isExpanded, game.steps)
-                        Spacer(Modifier.height(5.dp))
+                            )
+                            Spacer(Modifier.height(5.dp))
+                            AnimatedStepsList(isExpanded, game.steps)
+                            Spacer(Modifier.height(5.dp))
+                        }
+
                     }
 
-                }
-
-                item{
-                    Spacer(Modifier.height(100.dp))
+                    item{
+                        Spacer(Modifier.height(100.dp))
+                    }
                 }
             }
         }
@@ -82,6 +89,6 @@ fun GamesList(onGoToGame: ()->Unit, onBackArrow: ()->Unit, viewModel: GameListVi
 @Composable
 fun GameListPreview(){
     AppTheme{
-        GamesList({}, {})
+        GamesList({}, {}, {})
     }
 }

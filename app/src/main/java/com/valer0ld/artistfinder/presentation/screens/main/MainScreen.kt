@@ -17,7 +17,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.valer0ld.artistfinder.presentation.components.ScaffoldBottomBar
@@ -26,7 +25,6 @@ import com.valer0ld.artistfinder.presentation.navigation.NavBarItems
 import com.valer0ld.artistfinder.presentation.navigation.NavRoutes
 import com.valer0ld.artistfinder.presentation.navigation.NavigationGuard
 import com.valer0ld.artistfinder.presentation.navigation.ProfileNavGraph
-import com.valer0ld.artistfinder.presentation.viewmodel.GameViewModel
 import com.valer0ld.artistfinder.presentation.screens.main.components.CustomBackHandler
 import com.valer0ld.artistfinder.presentation.screens.rating.RatingScreen
 import com.valer0ld.artistfinder.presentation.theme.AppTheme
@@ -100,6 +98,15 @@ fun MainScreen() {
                     ProfileNavGraph(
                         navController = profileNavController,
                         innerPadding = innerPadding,
+                        onNavigationToHome = {
+                            coroutineScope.launch {
+                                NavigationGuard.safeNavigate{
+                                    profileNavController.popBackStack()
+                                    pagerState.scrollToPage(0)
+                                }
+
+                            }
+                        },
                         onNavigationToHomeAndGame = {
                             coroutineScope.launch {
                                 NavigationGuard.safeNavigate{
@@ -107,12 +114,10 @@ fun MainScreen() {
                                     pagerState.scrollToPage(0)
                                     homeNavController.navigate(NavRoutes.Game.route){
                                         launchSingleTop = true
-                                        restoreState = true
                                     }
                                 }
-
                             }
-                        },
+                        }
                     )
                 }
                 2 -> RatingScreen(innerPadding)

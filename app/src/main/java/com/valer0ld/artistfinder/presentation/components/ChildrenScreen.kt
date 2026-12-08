@@ -15,7 +15,7 @@ import androidx.compose.ui.Modifier
 fun ChildrenScreen(
     onBackArrow: ()->Unit,
     modifier: Modifier = Modifier,
-    content: @Composable ColumnScope.()->Unit
+    content: @Composable ()->Unit
 ){
     Column(
         modifier = modifier

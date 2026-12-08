@@ -1,5 +1,6 @@
 package com.valer0ld.artistfinder.presentation.screens.auth.component
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -26,26 +27,39 @@ import com.valer0ld.artistfinder.presentation.viewmodel.LoggInViewModel
 
 
 @Composable
-fun LoggInPanel(viewModel: LoggInViewModel = hiltViewModel()){
+fun LoggInPanel(onForgotPasswordClick: ()->Unit, viewModel: LoggInViewModel = hiltViewModel()){
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     Surface(
         modifier = Modifier
-            .fillMaxWidth()
-            .height(350.dp)
-            .padding(horizontal = 20.dp),
+            .fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
         shadowElevation = 6.dp,
         color = MaterialTheme.colorScheme.surfaceVariant
     ){
         Column(
             modifier = Modifier.padding(15.dp),
-            verticalArrangement = Arrangement.SpaceEvenly,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            Spacer(Modifier.height(20.dp))
+
             CustomTextField(stringResource(R.string.email), state.email, state.emailError, viewModel::onEmailChange, Modifier)
+
+            Spacer(Modifier.height(10.dp))
+
             CustomTextField(stringResource(R.string.password), state.password, state.passwordError, viewModel::onPasswordChange,Modifier)
-            Spacer(Modifier.height(5.dp))
+
+            Spacer(Modifier.height(15.dp))
+
+            Text(
+                text = stringResource(R.string.forgot_password),
+                modifier = Modifier.clickable(onClick = onForgotPasswordClick).align(Alignment.Start),
+                color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.bodyMedium
+            )
+
+            Spacer(Modifier.height(20.dp))
+
             Button(
                 onClick = { viewModel.login() },
                 shape = RoundedCornerShape(30.dp),
@@ -62,6 +76,8 @@ fun LoggInPanel(viewModel: LoggInViewModel = hiltViewModel()){
                     color = MaterialTheme.colorScheme.onPrimary,
                     style = MaterialTheme.typography.titleLarge)
             }
+
+            Spacer(Modifier.height(20.dp))
         }
     }
 }

@@ -9,14 +9,8 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.valer0ld.artistfinder.R
-import com.valer0ld.artistfinder.domain.validation.error_enums.ArtistSearchError
-import com.valer0ld.artistfinder.domain.validation.error_enums.ConfirmPasswordError
-import com.valer0ld.artistfinder.domain.validation.error_enums.EmailError
 import com.valer0ld.artistfinder.domain.validation.error_enums.ErrorEnums
-import com.valer0ld.artistfinder.domain.validation.error_enums.PasswordError
 import com.valer0ld.artistfinder.presentation.util.toMessage
 
 
@@ -26,7 +20,8 @@ fun CustomTextField(
     message: String,
     error: ErrorEnums?,
     onValueChanged: (String)->Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isEnabled: Boolean = true
 ){
 
     Column(
@@ -51,6 +46,7 @@ fun CustomTextField(
             onValueChange = { newText ->
                 onValueChanged(newText)
             },
+            enabled = isEnabled,
             isError = error != null,
             textStyle = MaterialTheme.typography.titleLarge,
             colors = OutlinedTextFieldDefaults.colors(
