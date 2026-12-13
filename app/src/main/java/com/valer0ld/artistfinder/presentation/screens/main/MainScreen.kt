@@ -8,17 +8,23 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.material3.Text
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.valer0ld.artistfinder.domain.manager.AppSnackBarManager
 import com.valer0ld.artistfinder.presentation.components.ScaffoldBottomBar
 import com.valer0ld.artistfinder.presentation.navigation.HomeNavGraph
 import com.valer0ld.artistfinder.presentation.navigation.NavBarItems
@@ -26,12 +32,12 @@ import com.valer0ld.artistfinder.presentation.navigation.NavRoutes
 import com.valer0ld.artistfinder.presentation.navigation.NavigationGuard
 import com.valer0ld.artistfinder.presentation.navigation.ProfileNavGraph
 import com.valer0ld.artistfinder.presentation.screens.main.components.CustomBackHandler
+import com.valer0ld.artistfinder.presentation.screens.main.components.ErrorSnackBar
 import com.valer0ld.artistfinder.presentation.screens.rating.RatingScreen
-import com.valer0ld.artistfinder.presentation.theme.AppTheme
 import kotlinx.coroutines.launch
 
 @Composable
-fun MainScreen() {
+fun MainScreen(snackBarManager: AppSnackBarManager) {
     val pagerState = rememberPagerState(pageCount = { NavBarItems.barItems.size }, initialPage = 0)
     val coroutineScope = rememberCoroutineScope()
 
@@ -51,6 +57,23 @@ fun MainScreen() {
     val currentBackStackEntry = currentNavController?.currentBackStackEntryAsState()?.value
     val currentDestination = currentBackStackEntry?.destination?.route
 
+    val context = LocalContext.current
+
+    val snackBarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(snackBarManager, context) {
+        snackBarManager.events.collect { event ->
+            val result = snackBarHostState.showSnackbar(
+                message = context.resources.getString(event.message),
+                withDismissAction = true,
+                duration = SnackbarDuration.Indefinite
+            )
+
+            if (result == SnackbarResult.ActionPerformed){
+                event.onAction()
+            }
+        }
+    }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -72,6 +95,15 @@ fun MainScreen() {
                     homeNavController.popBackStack("home", inclusive = false)
                 }
             )
+        },
+        snackbarHost = {
+            SnackbarHost(
+                hostState = snackBarHostState,
+            ) { snackBarData ->
+
+                ErrorSnackBar(snackBarData)
+
+            }
         },
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets.navigationBars
@@ -126,14 +158,5 @@ fun MainScreen() {
 
             CustomBackHandler(pagerState, navControllers)
         }
-    }
-}
-
-
-@Preview(showSystemUi = true)
-@Composable
-fun MainScreenPreview(){
-    AppTheme(dynamicColor = false) {
-        MainScreen()
     }
 }

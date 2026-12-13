@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -24,9 +25,9 @@ import androidx.compose.ui.unit.Dp
 fun BouncingIconButton(
     icon: Int,
     label: String,
-    color: Color,
     size: Dp,
     modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.onBackground,
     enabled: Boolean = true,
     onIconClick: () -> Unit
 ) {
@@ -47,7 +48,6 @@ fun BouncingIconButton(
 
     Box(
         modifier = modifier
-            .fillMaxHeight()
             .clickable(
                 enabled = enabled,
                 interactionSource = interactionSource,

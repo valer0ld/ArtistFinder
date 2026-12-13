@@ -75,4 +75,8 @@
     <string name="new_password">Новый пароль</string>
     <string name="empty_list">Список пуст</string>
     <string name="to_games">К играм</string>
+    <string name="retry">Повторить</string>
+    <string name="failed_to_load_daily_game">Не удалось загрузить игру дня</string>
+    <string name="error">Ошибка</string>
+    <string name="dismiss">dismiss</string>
 </resources>

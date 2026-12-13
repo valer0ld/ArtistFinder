@@ -10,6 +10,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.valer0ld.artistfinder.domain.manager.AppSnackBarManager
 import com.valer0ld.artistfinder.domain.repository.SettingsRepository
 import com.valer0ld.artistfinder.presentation.screens.root.RootScreen
 import com.valer0ld.artistfinder.presentation.theme.AppTheme
@@ -23,6 +24,9 @@ class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var settingsRepository: SettingsRepository
+
+    @Inject
+    lateinit var snackBarManager: AppSnackBarManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen().setKeepOnScreenCondition { false }
@@ -50,7 +54,7 @@ class MainActivity : ComponentActivity() {
                 dynamicColor = false,
                 darkTheme = isDarkTheme ?: systemTheme
             ) {
-                RootScreen()
+                RootScreen(snackBarManager)
             }
         }
     }

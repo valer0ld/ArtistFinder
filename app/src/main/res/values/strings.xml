@@ -74,5 +74,9 @@
     <string name="new_password">New password</string>
     <string name="empty_list">List is empty</string>
     <string name="to_games">To games</string>
+    <string name="retry">Retry</string>
+    <string name="failed_to_load_daily_game">Failed to load daily game</string>
+    <string name="error">Error</string>
+    <string name="dismiss">dismiss</string>
 
 </resources>

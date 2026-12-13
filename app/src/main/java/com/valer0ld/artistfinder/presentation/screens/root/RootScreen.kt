@@ -11,6 +11,7 @@ import androidx.compose.runtime.setValue
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.rememberNavController
+import com.valer0ld.artistfinder.domain.manager.AppSnackBarManager
 import com.valer0ld.artistfinder.presentation.navigation.AuthNavGraph
 import com.valer0ld.artistfinder.presentation.viewmodel.AuthViewModel
 import com.valer0ld.artistfinder.presentation.screens.main.MainScreen
@@ -18,7 +19,7 @@ import com.valer0ld.artistfinder.presentation.screens.root.components.ConfigureS
 import com.valer0ld.artistfinder.presentation.screens.splash.SplashScreen
 
 @Composable
-fun RootScreen(viewModel: AuthViewModel = hiltViewModel()){
+fun RootScreen(snackBarManager: AppSnackBarManager, viewModel: AuthViewModel = hiltViewModel()){
     ConfigureSystemBars()
 
     val isLoggedIn by viewModel.isLoggedIn.collectAsStateWithLifecycle()
@@ -34,7 +35,7 @@ fun RootScreen(viewModel: AuthViewModel = hiltViewModel()){
             targetState = isLoggedIn == true,
             animationSpec = tween(600)
         ) { loggedIn ->
-            if(loggedIn) MainScreen()
+            if(loggedIn) MainScreen(snackBarManager)
             else AuthNavGraph(navController = authNavController)
         }
     }
