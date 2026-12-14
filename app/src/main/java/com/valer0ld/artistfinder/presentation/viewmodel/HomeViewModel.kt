@@ -57,12 +57,6 @@ class HomeViewModel @Inject constructor(
 
     init {
         loadDailyArtist()
-
-        _uiState.update {
-            it.copy(
-                error = R.string.failed_to_load_daily_game
-            )
-        }
     }
 
     fun retry(){

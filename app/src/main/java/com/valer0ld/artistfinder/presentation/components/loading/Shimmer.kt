@@ -17,7 +17,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun Modifier.shimmer(): Modifier {
+fun Modifier.shimmer(onDark: Boolean = true): Modifier {
     val transition = rememberInfiniteTransition(label = "shimmer")
 
     val progress by transition.animateFloat(
@@ -33,8 +33,8 @@ fun Modifier.shimmer(): Modifier {
         label = "shimmer_progress"
     )
 
-    val baseColor = MaterialTheme.colorScheme.surfaceVariant.copy(0.1f)
-    val highlightColor = MaterialTheme.colorScheme.surface.copy(0.3f)
+    val baseColor = (if (onDark) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.outlineVariant).copy(0.1f)
+    val highlightColor = (if (onDark) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.outline).copy(0.3f)
 
     return this.drawWithCache {
         val brush = Brush.linearGradient(

@@ -78,5 +78,6 @@
     <string name="failed_to_load_daily_game">Failed to load daily game</string>
     <string name="error">Error</string>
     <string name="dismiss">dismiss</string>
-
+    <string name="failed_to_load_profile">Failed to load profile info</string>
+    <string name="failed_to_load_games_list">Failed to load games list</string>
 </resources>

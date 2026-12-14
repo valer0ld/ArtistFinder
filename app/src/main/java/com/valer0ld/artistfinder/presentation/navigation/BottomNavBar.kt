@@ -11,6 +11,7 @@ import androidx.compose.ui.unit.dp
 import com.valer0ld.artistfinder.R
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.tooling.preview.Preview
 import com.valer0ld.artistfinder.presentation.components.BouncingIconButton
 import com.valer0ld.artistfinder.presentation.theme.AppTheme
@@ -29,9 +30,11 @@ fun BottomNavigationBar(
             .then(modifier)
             .fillMaxWidth()
             .height(70.dp),
-        shadowElevation = 4.dp
+        shadowElevation = 4.dp,
     ){
-        Row {
+        Row(
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             NavBarItems.barItems.forEachIndexed { index, item ->
                 val isSelected = index == selectedIndex
 

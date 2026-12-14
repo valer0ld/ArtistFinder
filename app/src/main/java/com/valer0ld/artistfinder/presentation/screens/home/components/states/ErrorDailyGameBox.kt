@@ -3,9 +3,11 @@ package com.valer0ld.artistfinder.presentation.screens.home.components.states
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -65,6 +67,7 @@ fun ErrorDailyGameBox(error: Int, onRetry: ()->Unit){
                 contentDescription = stringResource(R.string.retry),
                 modifier = Modifier.size(30.dp)
             )
+            Spacer(Modifier.width(10.dp))
             Text(stringResource(R.string.retry), color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.titleLarge)
         }
     }

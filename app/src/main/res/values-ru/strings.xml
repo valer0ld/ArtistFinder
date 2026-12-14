@@ -78,5 +78,7 @@
     <string name="retry">Повторить</string>
     <string name="failed_to_load_daily_game">Не удалось загрузить игру дня</string>
     <string name="error">Ошибка</string>
-    <string name="dismiss">dismiss</string>
+    <string name="dismiss">убрать</string>
+    <string name="failed_to_load_profile">"Не удалось загрузить информацию профиля "</string>
+    <string name="failed_to_load_games_list">Не удалось загрузить список игр</string>
 </resources>
