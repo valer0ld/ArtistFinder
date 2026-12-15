@@ -6,11 +6,14 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.valer0ld.artistfinder.R
+import com.valer0ld.artistfinder.domain.manager.AppSnackBarManager
 import com.valer0ld.artistfinder.domain.model.AppLanguage
 import com.valer0ld.artistfinder.domain.model.SettingId
 import com.valer0ld.artistfinder.domain.repository.AuthRepository
 import com.valer0ld.artistfinder.domain.repository.CurrentUserRepository
 import com.valer0ld.artistfinder.domain.repository.GameListRepository
+import com.valer0ld.artistfinder.domain.repository.PublicUserRepository
 import com.valer0ld.artistfinder.domain.repository.SettingsRepository
 import com.valer0ld.artistfinder.domain.validation.error_enums.ConfirmPasswordError
 import com.valer0ld.artistfinder.domain.validation.error_enums.EmailError
@@ -19,6 +22,8 @@ import com.valer0ld.artistfinder.domain.validation.validators.validateConfirmPas
 import com.valer0ld.artistfinder.domain.validation.validators.validateEmail
 import com.valer0ld.artistfinder.domain.validation.validators.validatePassword
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -30,9 +35,9 @@ import kotlin.coroutines.cancellation.CancellationException
 
 data class SettingsUIState(
     val values: Map<SettingId, Any?> = mapOf(
-        SettingId.DARK_THEME to false,
-        SettingId.LANGUAGE to AppLanguage.SYSTEM,
-        SettingId.SHOW_IN_RATING to true,
+        SettingId.DARK_THEME to null,
+        SettingId.LANGUAGE to null,
+        SettingId.SHOW_IN_RATING to null,
         SettingId.EDIT_USERNAME to  "",
         SettingId.EDIT_EMAIL to "",
         SettingId.EDIT_PASSWORD to "",
@@ -48,7 +53,9 @@ data class SettingsUIState(
     val emailError: EmailError? = null,
     val passwordError: PasswordError? = null,
     val confirmPasswordError: ConfirmPasswordError? = null,
-    val avatarUri: String? = null
+    val avatarUri: String? = null,
+    val isLoading: Boolean = false,
+    val error: Int? = null,
 )
 
 @HiltViewModel
@@ -56,17 +63,61 @@ class SettingsViewModel @Inject constructor(
     private val authRepository: AuthRepository,
     private val currentUserRepository: CurrentUserRepository,
     private val settingsRepository: SettingsRepository,
-    private val gameListRepository: GameListRepository
+    private val gameListRepository: GameListRepository,
+    private val publicUserRepository: PublicUserRepository,
+    private val snackBarManager: AppSnackBarManager
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(SettingsUIState())
     val uiState: StateFlow<SettingsUIState> = _uiState.asStateFlow()
 
+    private var loadJob: Job? = null
+
     init{
-        loadUserInfo()
-        loadThemeMod()
-        loadLanguage()
-        loadShowInRating()
+        loadSettings()
+    }
+
+    fun loadSettings(){
+        if (loadJob?.isActive == true) return
+
+        loadJob = viewModelScope.launch {
+            _uiState.update { it.copy (isLoading = true, error = null)}
+            try{
+                loadUserInfo()
+                loadThemeMod()
+                loadLanguage()
+                loadShowInRating()
+                _uiState.update { it.copy (isLoading = false)}
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception){
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        error = R.string.failed_to_load_settings
+                    )
+                }
+            }
+        }
+    }
+
+    fun retry(){
+        loadSettings()
+    }
+
+    suspend fun showSnackBar(error: Int, onAction: ()->Unit){
+        snackBarManager.show(
+            message = error,
+            onAction = onAction
+        )
+    }
+
+    fun onErrorShown(){
+        _uiState.update {
+            it.copy(
+                error = null
+            )
+        }
     }
 
     fun loadUserInfo(){
@@ -280,6 +331,7 @@ class SettingsViewModel @Inject constructor(
                 viewModelScope.launch {
                     gameListRepository.clearGameList()
                     currentUserRepository.clearUser()
+                    publicUserRepository.clear()
                     authRepository.logout()
                 }
             }
@@ -287,6 +339,7 @@ class SettingsViewModel @Inject constructor(
                 viewModelScope.launch {
                     gameListRepository.clearGameList()
                     currentUserRepository.clearUser()
+                    publicUserRepository.clear()
                     authRepository.logout()
                 }
             }

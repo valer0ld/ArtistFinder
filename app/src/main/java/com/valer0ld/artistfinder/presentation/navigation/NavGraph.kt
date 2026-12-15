@@ -22,7 +22,7 @@ import com.valer0ld.artistfinder.presentation.screens.settings.SettingsScreen
 import com.valer0ld.artistfinder.presentation.screens.game.GameScreen
 import com.valer0ld.artistfinder.presentation.screens.game_list.GamesList
 import com.valer0ld.artistfinder.presentation.screens.profile_main.ProfileMain
-import com.valer0ld.artistfinder.presentation.screens.user_stats.StatisticScreen
+import com.valer0ld.artistfinder.presentation.screens.stats.StatisticScreen
 import com.valer0ld.artistfinder.presentation.screens.win_game.WinGameScreen
 import com.valer0ld.artistfinder.presentation.viewmodel.ForgetPasswordViewModel
 import kotlinx.coroutines.launch

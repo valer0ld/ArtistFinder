@@ -1,4 +1,4 @@
-package com.valer0ld.artistfinder.presentation.components
+package com.valer0ld.artistfinder.presentation.components.error
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.valer0ld.artistfinder.R
+import com.valer0ld.artistfinder.presentation.components.BouncingIconButton
 
 @Composable
 fun ErrorSnackBar(snackBarData: SnackbarData){
@@ -30,7 +31,7 @@ fun ErrorSnackBar(snackBarData: SnackbarData){
             )
             .heightIn(min = 60.dp),
         shape = RoundedCornerShape(30.dp),
-        color = MaterialTheme.colorScheme.surface,
+        color = MaterialTheme.colorScheme.surface.copy(0.95f),
         shadowElevation = 4.dp
     ) {
         Row(

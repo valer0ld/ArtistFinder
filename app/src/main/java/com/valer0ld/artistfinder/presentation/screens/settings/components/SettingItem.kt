@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -29,18 +30,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.valer0ld.artistfinder.R
-import com.valer0ld.artistfinder.domain.model.AppLanguage
-import com.valer0ld.artistfinder.domain.model.AppSettings
 import com.valer0ld.artistfinder.domain.model.Setting
 import com.valer0ld.artistfinder.domain.model.SettingColor
 import com.valer0ld.artistfinder.domain.model.SettingId
 import com.valer0ld.artistfinder.domain.model.SettingType
-import com.valer0ld.artistfinder.domain.model.SettingsEnum
-import com.valer0ld.artistfinder.domain.validation.error_enums.ArtistSearchError
-import com.valer0ld.artistfinder.domain.validation.error_enums.ConfirmPasswordError
-import com.valer0ld.artistfinder.domain.validation.error_enums.EmailError
-import com.valer0ld.artistfinder.domain.validation.error_enums.PasswordError
+import com.valer0ld.artistfinder.presentation.components.loading.SkeletonText
+import com.valer0ld.artistfinder.presentation.components.loading.shimmer
 import com.valer0ld.artistfinder.presentation.util.toMessage
 import com.valer0ld.artistfinder.presentation.viewmodel.SettingsUIState
 import kotlinx.coroutines.flow.collectLatest
@@ -76,13 +71,25 @@ fun SwitchSetting(setting: Setting, state:  SettingsUIState, onSettingAction: (S
             style = MaterialTheme.typography.titleLarge
         )
 
-        Switch(
-            checked = state.values[setting.Id] as? Boolean ?: false,
-            onCheckedChange = { isChecked ->
-                onSettingAction(setting.Id, isChecked)
+        when{
+            state.isLoading && state.values[setting.Id] == null -> {
+                Box(
+                    modifier = Modifier
+                        .padding(vertical = 8.dp)
+                        .width(52.dp)
+                        .height(32.dp)
+                        .shimmer(false)
+                )
             }
-        )
-
+            else -> {
+                Switch(
+                    checked = state.values[setting.Id] as? Boolean ?: false,
+                    onCheckedChange = { isChecked ->
+                        onSettingAction(setting.Id, isChecked)
+                    }
+                )
+            }
+        }
     }
 }
 
@@ -187,11 +194,19 @@ fun TextFieldSetting(setting: Setting, state:  SettingsUIState, onSettingAction:
         shape = RoundedCornerShape(10.dp),
         enabled = state.isEditingProfile,
         placeholder = {
-            Text(
-                stringResource(setting.title),
-                style = MaterialTheme.typography.titleLarge,
-                color = if (state.isEditingProfile) MaterialTheme.colorScheme.outlineVariant else MaterialTheme.colorScheme.surfaceDim
-            )
+            if (state.isLoading){
+                SkeletonText(
+                    modifier = Modifier.width(200.dp),
+                    onDark = false
+                )
+            }
+            else{
+                Text(
+                    stringResource(setting.title),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = if (state.isEditingProfile) MaterialTheme.colorScheme.outlineVariant else MaterialTheme.colorScheme.surfaceDim
+                )
+            }
         },
         singleLine = true
     )
@@ -207,50 +222,6 @@ fun ListSetting(setting: Setting, state:  SettingsUIState, onSettingAction: (Set
 
     val count = Int.MAX_VALUE
     val centerOffset = count / 2
-
-    val currentValue = state.values[setting.Id] ?: items.first()
-
-    val initialFirstVisibleItemIndex = remember(items, currentValue) {
-        Log.d("currentLang", "current = $currentValue")
-        val selectedIndex = items.indexOf(currentValue).coerceAtLeast(0)
-        centerOffset + selectedIndex - 1
-    }
-
-    val listState = rememberLazyListState( initialFirstVisibleItemIndex = initialFirstVisibleItemIndex)
-    val flingBehavior = rememberSnapFlingBehavior(listState)
-
-    val centerIndex by remember {
-        derivedStateOf { listState.firstVisibleItemIndex + 1 }
-    }
-
-    LaunchedEffect(listState, items) {
-        snapshotFlow {
-            listState.isScrollInProgress
-        }
-            .filter { it }
-            .collectLatest {
-                snapshotFlow {
-                    listState.isScrollInProgress
-                }.first { !it }
-
-                val selectedIndex = (
-                        listState.firstVisibleItemIndex + 1 - centerOffset
-                        ).mod(items.size)
-
-                onSettingAction(setting.Id, items[selectedIndex])
-            }
-    }
-
-    LaunchedEffect(currentValue) {
-        val selectedIndex = items.indexOf(currentValue)
-        if (selectedIndex >= 0){
-            val targetIndex = centerOffset + selectedIndex - 1
-
-            if (targetIndex != listState.firstVisibleItemIndex){
-                listState.scrollToItem(targetIndex)
-            }
-        }
-    }
 
     val itemHeight = 40.dp
 
@@ -268,32 +239,84 @@ fun ListSetting(setting: Setting, state:  SettingsUIState, onSettingAction: (Set
             },
             style = MaterialTheme.typography.titleLarge
         )
-        LazyColumn(
-            state = listState,
-            flingBehavior = flingBehavior,
-            modifier = Modifier.height(itemHeight * 3f),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceBetween
-        ) {
-            items(
-                count = count,
-                key = {index -> index}
-            ) { index ->
+        if (state.values[setting.Id] == null && state.isLoading){
+            Box(
+                modifier = Modifier
+                    .width(80.dp)
+                    .height(120.dp)
+                    .shimmer(false)
+            )
+        } else {
+            val currentValue = state.values[setting.Id] ?: items.first()
 
-                val virtualIndex = (index - centerOffset).mod(items.size)
-                val isCenter = index == centerIndex
-                Box(
-                    modifier = Modifier
-                        .height(itemHeight),
-                    contentAlignment = Alignment.Center
-                )
-                {
-                    Text(
-                    text = stringResource(items[virtualIndex].displaySetting),
-                    modifier = Modifier.alpha(if (isCenter) 1f else 0.4f),
-                    color = if (isCenter) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.onSurfaceVariant
+            val initialFirstVisibleItemIndex = remember(items, currentValue) {
+                val selectedIndex = items.indexOf(currentValue).coerceAtLeast(0)
+                centerOffset + selectedIndex - 1
+            }
+
+            val listState = rememberLazyListState( initialFirstVisibleItemIndex = initialFirstVisibleItemIndex)
+            val flingBehavior = rememberSnapFlingBehavior(listState)
+
+            val centerIndex by remember {
+                derivedStateOf { listState.firstVisibleItemIndex + 1 }
+            }
+
+            LaunchedEffect(listState, items) {
+                snapshotFlow {
+                    listState.isScrollInProgress
+                }
+                    .filter { it }
+                    .collectLatest {
+                        snapshotFlow {
+                            listState.isScrollInProgress
+                        }.first { !it }
+
+                        val selectedIndex = (
+                                listState.firstVisibleItemIndex + 1 - centerOffset
+                                ).mod(items.size)
+
+                        onSettingAction(setting.Id, items[selectedIndex])
+                    }
+            }
+
+            LaunchedEffect(currentValue) {
+                val selectedIndex = items.indexOf(currentValue)
+                if (selectedIndex >= 0){
+                    val targetIndex = centerOffset + selectedIndex - 1
+
+                    if (targetIndex != listState.firstVisibleItemIndex){
+                        listState.scrollToItem(targetIndex)
+                    }
+                }
+            }
+
+            LazyColumn(
+                state = listState,
+                flingBehavior = flingBehavior,
+                modifier = Modifier.height(itemHeight * 3f),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.SpaceBetween
+            ) {
+                items(
+                    count = count,
+                    key = {index -> index}
+                ) { index ->
+
+                    val virtualIndex = (index - centerOffset).mod(items.size)
+                    val isCenter = index == centerIndex
+                    Box(
+                        modifier = Modifier
+                            .height(itemHeight),
+                        contentAlignment = Alignment.Center
                     )
+                    {
+                        Text(
+                            text = stringResource(items[virtualIndex].displaySetting),
+                            modifier = Modifier.alpha(if (isCenter) 1f else 0.4f),
+                            color = if (isCenter) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             }
         }

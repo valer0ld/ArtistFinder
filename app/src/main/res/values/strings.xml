@@ -80,4 +80,7 @@
     <string name="dismiss">dismiss</string>
     <string name="failed_to_load_profile">Failed to load profile info</string>
     <string name="failed_to_load_games_list">Failed to load games list</string>
+    <string name="failed_to_load_settings">Failed to load settings</string>
+    <string name="failed_to_load_statistic">Failed to load statistic</string>
+    <string name="failed_to_load_rating">Failed to load rating</string>
 </resources>

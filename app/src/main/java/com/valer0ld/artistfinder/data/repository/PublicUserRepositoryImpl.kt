@@ -38,4 +38,7 @@ class PublicUserRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun clear() {
+        publicUserDao.clear()
+    }
 }

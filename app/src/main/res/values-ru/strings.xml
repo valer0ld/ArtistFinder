@@ -81,4 +81,7 @@
     <string name="dismiss">убрать</string>
     <string name="failed_to_load_profile">"Не удалось загрузить информацию профиля "</string>
     <string name="failed_to_load_games_list">Не удалось загрузить список игр</string>
+    <string name="failed_to_load_settings">Не удалось загрузить настройки</string>
+    <string name="failed_to_load_statistic">Не удалось загрузить статистику</string>
+    <string name="failed_to_load_rating">Не удалось загрузить рейтинг</string>
 </resources>

@@ -32,7 +32,7 @@ import com.valer0ld.artistfinder.presentation.navigation.NavRoutes
 import com.valer0ld.artistfinder.presentation.navigation.NavigationGuard
 import com.valer0ld.artistfinder.presentation.navigation.ProfileNavGraph
 import com.valer0ld.artistfinder.presentation.screens.main.components.CustomBackHandler
-import com.valer0ld.artistfinder.presentation.components.ErrorSnackBar
+import com.valer0ld.artistfinder.presentation.components.error.ErrorSnackBar
 import com.valer0ld.artistfinder.presentation.screens.rating.RatingScreen
 import kotlinx.coroutines.launch
 

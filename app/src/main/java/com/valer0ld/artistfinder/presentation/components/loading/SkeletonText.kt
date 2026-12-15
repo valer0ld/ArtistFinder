@@ -10,11 +10,12 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun SkeletonText(
     modifier: Modifier = Modifier,
-    height: Dp = 30.dp
+    height: Dp = 30.dp,
+    onDark: Boolean = true
 ) {
     Box(
         modifier = modifier
             .height(height)
-            .shimmer()
+            .shimmer(onDark)
     )
 }

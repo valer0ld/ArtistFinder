@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,7 +34,11 @@ import com.valer0ld.artistfinder.domain.model.AppSettings
 import com.valer0ld.artistfinder.domain.model.SettingId
 import com.valer0ld.artistfinder.presentation.components.ChildrenScreen
 import com.valer0ld.artistfinder.presentation.components.LazyColumnWithScrollbar
+import com.valer0ld.artistfinder.presentation.screens.game_list.components.EmptyGameList
+import com.valer0ld.artistfinder.presentation.screens.game_list.components.states.GameListError
+import com.valer0ld.artistfinder.presentation.screens.game_list.components.states.GameListLoading
 import com.valer0ld.artistfinder.presentation.screens.settings.components.SettingItem
+import com.valer0ld.artistfinder.presentation.screens.settings.components.SettingsError
 import com.valer0ld.artistfinder.presentation.screens.settings.components.SettingsHeaderItem
 import com.valer0ld.artistfinder.presentation.theme.AppTheme
 import com.valer0ld.artistfinder.presentation.viewmodel.SettingsViewModel
@@ -60,62 +65,72 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onBackArrow: 
         )
     }
 
-    ChildrenScreen(onBackArrow) {
-        LazyColumn(
-            state = listState,
-            modifier = Modifier
-                .fillMaxSize()
-                .pointerInput(Unit){
-                    detectTapGestures {
-                        focusManager.clearFocus()
-                    }
-                }
-                .imePadding(),
-            contentPadding = PaddingValues(start = 10.dp, end = 10.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
+    LaunchedEffect(state.error) {
+        val error = state.error
 
-
-            AppSettings.list.forEach { header ->
-                stickyHeader (key = header.title){
-                    SettingsHeaderItem(stringResource(header.title), header.icon)
-                }
-
-                item (key = header.title.toString() + "_content"){
-                    Column (
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(
-                                bottomStart = 20.dp,
-                                bottomEnd = 20.dp,
-                            ))
-                            .background(MaterialTheme.colorScheme.surfaceVariant),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ){
-                        header.settingList.forEach { setting ->
-                            SettingItem(
-                                setting,
-                                state,
-                                onSettingAction =  viewModel::onSettingAction,
-                                onPickAvatar,
-                                Modifier.animateItem()
-                            )
-                        }
-                    }
-                }
-            }
-            item{
-                Spacer(Modifier.height(100.dp))
-            }
+        if (error != null && ((state.values[SettingId.EDIT_EMAIL] as String).isNotBlank())) {
+            viewModel.showSnackBar(error, viewModel::retry)
+            viewModel.onErrorShown()
         }
     }
-}
 
-@Preview
-@Composable
-fun SettingScreenPreview(){
-    AppTheme{
-        SettingsScreen(viewModel(), {})
+    ChildrenScreen(onBackArrow) {
+        when {
+            state.error != null && ((state.values[SettingId.EDIT_EMAIL] as String).isBlank()) -> {
+                SettingsError(state.error!!, viewModel::retry)
+            }
+            else -> {
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .pointerInput(Unit) {
+                            detectTapGestures {
+                                focusManager.clearFocus()
+                            }
+                        }
+                        .imePadding(),
+                    contentPadding = PaddingValues(start = 10.dp, end = 10.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+
+
+                    AppSettings.list.forEach { header ->
+                        stickyHeader(key = header.title) {
+                            SettingsHeaderItem(stringResource(header.title), header.icon)
+                        }
+
+                        item(key = header.title.toString() + "_content") {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(
+                                        RoundedCornerShape(
+                                            bottomStart = 20.dp,
+                                            bottomEnd = 20.dp,
+                                        )
+                                    )
+                                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                header.settingList.forEach { setting ->
+                                    SettingItem(
+                                        setting,
+                                        state,
+                                        onSettingAction = viewModel::onSettingAction,
+                                        onPickAvatar,
+                                        Modifier.animateItem()
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    item {
+                        Spacer(Modifier.height(100.dp))
+                    }
+                }
+            }
+        }
     }
 }
 

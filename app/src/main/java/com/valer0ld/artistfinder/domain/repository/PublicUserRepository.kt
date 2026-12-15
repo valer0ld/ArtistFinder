@@ -8,4 +8,5 @@ interface PublicUserRepository {
     suspend fun observeUsers(): Flow<List<RatingPlayer>?>
     suspend fun refreshUsers(users: List<RatingPlayer>)
     suspend fun observeUser(): Flow<RatingPlayer?>
+    suspend fun clear()
 }
