@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -34,8 +35,12 @@ import com.valer0ld.artistfinder.R
 import com.valer0ld.artistfinder.presentation.components.AnimatedStepsList
 import com.valer0ld.artistfinder.presentation.components.FromArtistToArtist
 import com.valer0ld.artistfinder.presentation.model.TextPreset
+import com.valer0ld.artistfinder.presentation.screens.game.components.state.GameScreenError
+import com.valer0ld.artistfinder.presentation.screens.game.components.state.GameScreenLoading
+import com.valer0ld.artistfinder.presentation.screens.game.components.state.WinGameError
 import com.valer0ld.artistfinder.presentation.screens.win_game.components.StatisticContainer
 import com.valer0ld.artistfinder.presentation.screens.win_game.components.StepsHeader
+import com.valer0ld.artistfinder.presentation.screens.win_game.components.state.WinGameLoading
 import com.valer0ld.artistfinder.presentation.theme.AppTheme
 import com.valer0ld.artistfinder.presentation.viewmodel.WinViewModel
 
@@ -57,56 +62,79 @@ fun WinGameScreen(viewModel: WinViewModel = hiltViewModel()){
         }
     }
 
-    LazyColumn(
-        state = listState,
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
-        contentPadding = PaddingValues(start = 10.dp, end = 10.dp,top = 100.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        userScrollEnabled = expanded
-    ){
-        item{
-            Column(horizontalAlignment = Alignment.CenterHorizontally){
-                Icon(
-                    painter = painterResource(R.drawable.trophy_24px),
-                    contentDescription = "win trophy",
-                    tint = MaterialTheme.colorScheme.tertiary,
-                    modifier = Modifier.size(70.dp)
-                )
-                Text(
-                    text = stringResource(R.string.victory),
-                    style = MaterialTheme.typography.displaySmall,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-            }
+    LaunchedEffect(state.error) {
+        val error = state.error
 
-            Spacer(Modifier.height(50.dp))
-
-            FromArtistToArtist(
-                TextPreset.body(viewModel.getStartArtist().name),
-                TextPreset.body(viewModel.getTargetArtist().name))
+        if (error != null && (state.steps.isNotEmpty())) {
+            viewModel.showSnackBar(error, viewModel::retry)
+            viewModel.onErrorShown()
         }
+    }
 
-        item{
-            StatisticContainer(state)
+
+    when {
+        state.isLoading && (state.steps.isEmpty()) -> {
+            WinGameLoading()
         }
-
-        stickyHeader {
-            StepsHeader(
-                expanded = expanded,
-                onToggle = {
-                    expanded = !expanded
-                }
+        state.error != null && (state.steps.isEmpty()) -> {
+            WinGameError(
+                state.error!!,
+                viewModel::retry
             )
         }
+        else -> {
+            LazyColumn(
+                state = listState,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.background),
+                contentPadding = PaddingValues(start = 10.dp, end = 10.dp,top = 100.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                userScrollEnabled = expanded
+            ){
+                item{
+                    Column(horizontalAlignment = Alignment.CenterHorizontally){
+                        Icon(
+                            painter = painterResource(R.drawable.trophy_24px),
+                            contentDescription = "win trophy",
+                            tint = MaterialTheme.colorScheme.tertiary,
+                            modifier = Modifier.size(70.dp)
+                        )
+                        Text(
+                            text = stringResource(R.string.victory),
+                            style = MaterialTheme.typography.displaySmall,
+                            color = MaterialTheme.colorScheme.onBackground
+                        )
+                    }
 
-        item {
-            AnimatedStepsList(expanded, state.steps)
-        }
+                    Spacer(Modifier.height(50.dp))
 
-        item{
-            Spacer(Modifier.height(100.dp))
+                    FromArtistToArtist(
+                        TextPreset.body(viewModel.getStartArtist().name),
+                        TextPreset.body(viewModel.getTargetArtist().name))
+                }
+
+                item{
+                    StatisticContainer(state)
+                }
+
+                stickyHeader {
+                    StepsHeader(
+                        expanded = expanded,
+                        onToggle = {
+                            expanded = !expanded
+                        }
+                    )
+                }
+
+                item {
+                    AnimatedStepsList(expanded, state.steps)
+                }
+
+                item{
+                    Spacer(Modifier.height(100.dp))
+                }
+            }
         }
     }
 }

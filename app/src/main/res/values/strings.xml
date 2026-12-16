@@ -83,4 +83,5 @@
     <string name="failed_to_load_settings">Failed to load settings</string>
     <string name="failed_to_load_statistic">Failed to load statistic</string>
     <string name="failed_to_load_rating">Failed to load rating</string>
+    <string name="failed_to_load_game">Failed to load game</string>
 </resources>

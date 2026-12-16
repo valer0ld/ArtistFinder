@@ -32,6 +32,8 @@ import com.valer0ld.artistfinder.R
 import com.valer0ld.artistfinder.presentation.components.TitleAndContentText
 import com.valer0ld.artistfinder.presentation.model.TextPreset
 import com.valer0ld.artistfinder.presentation.screens.game.components.MainGamePanel
+import com.valer0ld.artistfinder.presentation.screens.game.components.state.GameScreenError
+import com.valer0ld.artistfinder.presentation.screens.game.components.state.GameScreenLoading
 import com.valer0ld.artistfinder.presentation.theme.AppTheme
 import com.valer0ld.artistfinder.presentation.util.formatDuration
 import com.valer0ld.artistfinder.presentation.viewmodel.GameViewModel
@@ -43,6 +45,7 @@ fun GameScreen(innerPadding: PaddingValues, viewModel: GameViewModel = hiltViewM
     val colorScheme = MaterialTheme.colorScheme
 
     var duration by remember { mutableLongStateOf(0L) }
+
     LaunchedEffect(state.startTime) {
         while (true) {
             duration = SystemClock.elapsedRealtime() - state.startTime
@@ -50,35 +53,58 @@ fun GameScreen(innerPadding: PaddingValues, viewModel: GameViewModel = hiltViewM
         }
     }
 
-    Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceEvenly,
-            modifier = Modifier
-                .padding(bottom = innerPadding.calculateBottomPadding())
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
-                .windowInsetsPadding(WindowInsets.statusBars)
-        ) {
-            TitleAndContentText(
-                TextPreset.body(stringResource(R.string.target),
-                colorScheme.outlineVariant),
-                TextPreset.display(state.targetArtist.name,
-                colorScheme.primary)
-            )
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly){
-                TitleAndContentText(
-                    TextPreset.bodyM(stringResource(R.string.time), colorScheme.outlineVariant),
-                    TextPreset.displayS(formatDuration(duration), colorScheme.tertiary),
-                    modifier = Modifier.widthIn(min = 110.dp)
-                )
-                TitleAndContentText(
-                    TextPreset.bodyM(stringResource(R.string.current_step), colorScheme.outlineVariant),
-                    TextPreset.displayS(state.currentStep.toString(), colorScheme.tertiary),
-                    modifier = Modifier.widthIn(min = 110.dp)
-                )
-            }
-            MainGamePanel(state, viewModel::onArtistButtonClick, onWinGame)
+    LaunchedEffect(state.error) {
+        val error = state.error
+
+        if (error != null && (state.similarArtists.isNotEmpty())) {
+            viewModel.showSnackBar(error, viewModel::retry)
+            viewModel.onErrorShown()
         }
+    }
+
+    when {
+        state.isLoading && (state.similarArtists.isEmpty()) -> {
+            GameScreenLoading(innerPadding)
+        }
+        state.error != null && (state.similarArtists.isEmpty()) -> {
+            GameScreenError(
+                state.error!!,
+                viewModel::retry,
+                modifier = Modifier.padding(innerPadding)
+            )
+        }
+        else -> {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.SpaceEvenly,
+                modifier = Modifier
+                    .padding(bottom = innerPadding.calculateBottomPadding())
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.background)
+                    .windowInsetsPadding(WindowInsets.statusBars)
+            ) {
+                TitleAndContentText(
+                    TextPreset.body(stringResource(R.string.target),
+                        colorScheme.outlineVariant),
+                    TextPreset.display(state.targetArtist.name,
+                        colorScheme.primary)
+                )
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly){
+                    TitleAndContentText(
+                        TextPreset.bodyM(stringResource(R.string.time), colorScheme.outlineVariant),
+                        TextPreset.displayS(formatDuration(duration), colorScheme.tertiary),
+                        modifier = Modifier.widthIn(min = 110.dp)
+                    )
+                    TitleAndContentText(
+                        TextPreset.bodyM(stringResource(R.string.current_step), colorScheme.outlineVariant),
+                        TextPreset.displayS(state.currentStep.toString(), colorScheme.tertiary),
+                        modifier = Modifier.widthIn(min = 110.dp)
+                    )
+                }
+                MainGamePanel(state, viewModel::onArtistButtonClick, onWinGame)
+            }
+        }
+    }
 }
 
 @Preview

@@ -84,4 +84,5 @@
     <string name="failed_to_load_settings">Не удалось загрузить настройки</string>
     <string name="failed_to_load_statistic">Не удалось загрузить статистику</string>
     <string name="failed_to_load_rating">Не удалось загрузить рейтинг</string>
+    <string name="failed_to_load_game">Не удалось загрузить игру</string>
 </resources>

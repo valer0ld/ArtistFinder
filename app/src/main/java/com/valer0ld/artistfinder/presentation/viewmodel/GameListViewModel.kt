@@ -109,5 +109,4 @@ class GameListViewModel @Inject constructor(
             )
         }
     }
-
 }

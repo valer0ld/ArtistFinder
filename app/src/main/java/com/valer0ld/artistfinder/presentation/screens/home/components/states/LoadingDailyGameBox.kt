@@ -43,7 +43,7 @@ fun LoadingDailyGameBox(){
             color = MaterialTheme.colorScheme.onPrimaryContainer,
             modifier = Modifier)
 
-        SkeletonFromArtistToArtist(modifier = Modifier.width(100.dp))
+        SkeletonFromArtistToArtist(modifier = Modifier.width(120.dp))
 
         Button(
             onClick = { },

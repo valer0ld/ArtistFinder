@@ -29,10 +29,11 @@ import com.valer0ld.artistfinder.presentation.model.TextPreset
 fun ErrorScreen(
     error: Int,
     onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
     isChildrenScreen: Boolean = true
 ) {
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = if (isChildrenScreen) Arrangement.Top else Arrangement.Center

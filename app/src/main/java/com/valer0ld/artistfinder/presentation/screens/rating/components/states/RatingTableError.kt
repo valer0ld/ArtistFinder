@@ -8,5 +8,5 @@ fun RatingTableError(
     error: Int,
     onRetry: () -> Unit
 ) {
-    ErrorScreen(error, onRetry, false)
+    ErrorScreen(error, onRetry, isChildrenScreen = false)
 }

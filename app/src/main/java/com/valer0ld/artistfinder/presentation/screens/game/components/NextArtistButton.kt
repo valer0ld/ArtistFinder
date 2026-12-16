@@ -54,6 +54,7 @@ fun NextArtistButton(artist: Artist, top: Boolean, modifier: Modifier = Modifier
         Box(
             modifier = Modifier
                 .weight(5f)
+                .fillMaxWidth()
                 .shadow(6.dp, shape = RoundedCornerShape(20.dp), false)
                 .clip(RoundedCornerShape(20.dp))
                 .background(Color.Transparent)
